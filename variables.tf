@@ -70,7 +70,7 @@ variable "network_tags" {
 
 variable "labels" {
   type        = map(string)
-  description = "A map of labels to be associated with the instance."
+  description = "A map of labels applied to every resource the module creates: the instance, its boot disk (when created from instance_image) and the static IP address."
 }
 
 variable "resource_policies" {
