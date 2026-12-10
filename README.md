@@ -11,7 +11,7 @@ Secure defaults are always applied to the instance: OS Login is enabled (`enable
 ```hcl
 module "vm" {
   source  = "iqz-systems/compute-vm/google"
-  version = "5.0.0"
+  version = "5.1.0"
 
   providers = {
     google = google
@@ -38,8 +38,13 @@ module "vm" {
     "https-server",
     "ssh",
   ]
+  # Applied to the instance, its boot disk and the static IP address.
   labels = {
-    app = "my-app"
+    app         = "my-app"
+    environment = "dev"
+    managed_by  = "terraform"
+    repository  = "my-project_my-repo"
+    module      = "my-module"
   }
 
   # Networking: no external IP by default.
@@ -56,6 +61,10 @@ Provide **exactly one** of:
 
 - `instance_image` - looks up an image by `family`/`project` and creates a new boot disk. Subsequent image-family updates are ignored (`lifecycle.ignore_changes`) so a new image release does not force the instance to be recreated.
 - `source_disk` - boots from an existing disk or disk image. To boot from a snapshot, first create a `google_compute_disk` from the snapshot and pass its name or `self_link` here.
+
+### Labels
+
+`labels` is applied to every resource the module creates: the instance, the boot disk created from `instance_image`, and the static IP address when `create_static_ip` is set. A disk passed in as `source_disk` belongs to the caller and is not relabeled. Changing labels updates the resources in place.
 
 ### External IP
 
@@ -86,7 +95,7 @@ The `instance_ip` output reflects the actual assigned address (static or ephemer
 | `subnetwork_name`         | `string`                               | `"default"`  |    no    | The subnetwork to associate the VM with.                                    |
 | `subnetwork_project`      | `string`                               | `""`         |    no    | The project the subnetwork belongs to.                                      |
 | `network_tags`            | `list(string)`                         | -            |   yes    | Network tags attached to the instance.                                      |
-| `labels`                  | `map(string)`                          | -            |   yes    | Labels associated with the instance.                                        |
+| `labels`                  | `map(string)`                          | -            |   yes    | Labels applied to the instance, its boot disk (when created from `instance_image`) and the static IP address. |
 | `resource_policies`       | `list(string)`                         | `[]`         |    no    | Resource policies associated with the instance.                             |
 | `metadata_startup_script` | `string`                               | `null`       |    no    | Startup script injected into the VM.                                        |
 | `assign_external_ip`      | `bool`                                 | `false`      |    no    | Give the instance an external IP (ephemeral unless `create_static_ip`).     |

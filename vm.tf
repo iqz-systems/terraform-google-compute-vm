@@ -4,6 +4,8 @@ resource "google_compute_address" "instance_ip" {
   name    = "${var.instance_name}-ip"
   project = data.google_project.current.project_id
   region  = var.project_region
+
+  labels = var.labels
 }
 
 data "google_compute_image" "instance_image" {
@@ -27,8 +29,9 @@ resource "google_compute_instance" "instance" {
     dynamic "initialize_params" {
       for_each = var.instance_image != null ? [1] : []
       content {
-        image = var.instance_image != null ? data.google_compute_image.instance_image.0.self_link : null
-        size  = var.boot_disk_size
+        image  = var.instance_image != null ? data.google_compute_image.instance_image.0.self_link : null
+        size   = var.boot_disk_size
+        labels = var.labels
       }
     }
     source = var.source_disk
